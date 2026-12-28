@@ -1,7 +1,7 @@
-current_version = '2025.09.13'
+current_version = '2026.12.25'
 '''
 **********************************************************************************************************************
- *  Copyright 2025 Amazon.com, Inc. or its affiliates. All Rights Reserved                                            *
+ *  Copyright 2020-2026 Amazon.com, Inc. or its affiliates. All Rights Reserved                                       *
  *                                                                                                                    *
  *  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated      *
  *  documentation files (the "Software"), to deal in the Software without restriction, including without limitation   *
@@ -68,11 +68,14 @@ def genai_summarizer(function_payload):
     # 2. Send the summarization request
     # Send the request
     try:
-        summarization_response = bedrock.converse(
-            modelId=nova_model,
-            messages=conversation,
-            inferenceConfig=nova_config
-        )
+        converse_args = {
+            'modelId': nova_model,
+            'messages': conversation
+        }
+        # Claude 5.5 models reject non-default temperature/topP, so only send them to non-Anthropic models
+        if 'anthropic.' not in nova_model:
+            converse_args['inferenceConfig'] = nova_config
+        summarization_response = bedrock.converse(**converse_args)
         logger.debug(summarization_response)
         logger.debug('********** Summarization complete **********')
     

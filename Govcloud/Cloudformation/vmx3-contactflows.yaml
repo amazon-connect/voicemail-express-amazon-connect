@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: "2010-09-09"
-Description: Deploys the Voicemail Express contact flows, as required. Updated for 2025.09.12.
+Description: Deploys the Voicemail Express contact flows, as required. Updated for 2026.12.25.
 
 Parameters:
   EXPTemplateVersion:
@@ -51,6 +51,13 @@ Conditions:
   AWSEmailEnabled: !Equals
     - !Ref EnableVMToEmail
     - 'yes'
+  TaskOptionsEnabled: !Or
+    - !Equals
+      - !Ref EnableVMToConnectTask
+      - 'yes'
+    - !Equals
+      - !Ref EnableVMToConnectGuidedTask
+      - 'yes'
 
 Resources:
 
@@ -95,6 +102,86 @@ Resources:
         SystemLogLevel: INFO
       Timeout: 30
 
+  VMXWorkloadTypeRole:
+    Type: AWS::IAM::Role
+    Condition: TaskOptionsEnabled
+    Properties:
+      RoleName: !Join
+        - ''
+        - - VMX3_Workload_Type_Role_
+          - !Ref ConnectInstanceAlias
+      Description: Allows the workload type function to add the vmx3 value to connect:WorkloadType.
+      Tags:
+        - Key: Solution
+          Value: VMX3
+      AssumeRolePolicyDocument:
+        Version: 2012-10-17
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - lambda.amazonaws.com
+            Action:
+              - sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: VMX3WorkloadTypePolicy
+          PolicyDocument:
+            Version: 2012-10-17
+            Statement:
+              - Effect: Allow
+                Action:
+                  - 'connect:DescribePredefinedAttribute'
+                  - 'connect:UpdatePredefinedAttribute'
+                Resource: !Ref ConnectInstanceARN
+  VMXWorkloadTypeFunction:
+    Type: AWS::Lambda::Function
+    Condition: TaskOptionsEnabled
+    Properties:
+      Code:
+        S3Bucket:
+          !Join
+            - ''
+            - - !Ref EXPDevBucketPrefix
+              - 'vmx-source-'
+              - !Ref AWSRegion
+        S3Key:
+          !Join
+          - ''
+          - - 'vmx3/'
+            - !Ref EXPTemplateVersion
+            - /zip/vmx3_workload_type.py.zip
+      Description: Adds the vmx3 value to the connect:WorkloadType predefined attribute.
+      Environment:
+        Variables:
+          package_version:
+            Ref: EXPTemplateVersion
+      FunctionName:
+        !Join
+            - ''
+            - - 'VMX3-WorkloadType-'
+              - !Ref ConnectInstanceAlias
+      Handler: vmx3_workload_type.lambda_handler
+      Role: !GetAtt VMXWorkloadTypeRole.Arn
+      Runtime: python3.13
+      Tags:
+        - Key: Solution
+          Value: VMX3
+      LoggingConfig:
+        ApplicationLogLevel:
+          Ref: LambdaLoggingLevel
+        LogFormat: JSON
+        SystemLogLevel: INFO
+      Timeout: 60
+  VMXWorkloadTypeRegistration:
+    Type: Custom::VMXWorkloadType
+    Condition: TaskOptionsEnabled
+    Properties:
+      ServiceToken: !GetAtt VMXWorkloadTypeFunction.Arn
+      ServiceTimeout: 120
+      InstanceId: !Select [1, !Split ['instance/', !Ref ConnectInstanceARN]]
+      WorkloadType: vmx3
   VMXInQueueAgentWhisper:
     Type: AWS::Connect::ContactFlow
     Properties:
@@ -195,8 +282,10 @@ Resources:
   VMXExampleTaskFlow:
     Type: AWS::Connect::ContactFlow
     Condition: ConnectTasksEnabled
+    DependsOn:
+      - VMXWorkloadTypeRegistration
     Properties:
-      Content: "{\"Version\":\"2019-10-30\",\"StartAction\":\"Turn on logging\",\"Metadata\":{\"entryPointPosition\":{\"x\":-208,\"y\":19.2},\"ActionMetadata\":{\"Turn on logging\":{\"position\":{\"x\":-98.4,\"y\":18.4},\"isFriendlyName\":true},\"End flow\":{\"position\":{\"x\":1173.6,\"y\":107.2},\"isFriendlyName\":true},\"Set the target queue\":{\"position\":{\"x\":164,\"y\":24},\"isFriendlyName\":true,\"parameters\":{\"QueueId\":{\"useDynamic\":true}},\"useDynamic\":true},\"Route voicemail\":{\"position\":{\"x\":904.8,\"y\":16.8},\"isFriendlyName\":true},\"Check for Agent routing\":{\"position\":{\"x\":388.8,\"y\":22.4},\"isFriendlyName\":true,\"conditions\":[],\"conditionMetadata\":[{\"id\":\"4da4a946-e721-4540-8a3e-0637e17968d8\",\"operator\":{\"name\":\"Equals\",\"value\":\"Equals\",\"shortDisplay\":\"=\"},\"value\":\"agent\"}]},\"Set preferred agent\":{\"position\":{\"x\":627.2,\"y\":-79.2},\"isFriendlyName\":true}},\"Annotations\":[]},\"Actions\":[{\"Parameters\":{\"FlowLoggingBehavior\":\"Enabled\"},\"Identifier\":\"Turn on logging\",\"Type\":\"UpdateFlowLoggingBehavior\",\"Transitions\":{\"NextAction\":\"Set the target queue\"}},{\"Parameters\":{},\"Identifier\":\"End flow\",\"Type\":\"DisconnectParticipant\",\"Transitions\":{}},{\"Parameters\":{\"QueueId\":\"$.Attributes.vmx3_queue_arn\"},\"Identifier\":\"Set the target queue\",\"Type\":\"UpdateContactTargetQueue\",\"Transitions\":{\"NextAction\":\"Check for Agent routing\",\"Errors\":[{\"NextAction\":\"Check for Agent routing\",\"ErrorType\":\"NoMatchingError\"}]}},{\"Parameters\":{},\"Identifier\":\"Route voicemail\",\"Type\":\"TransferContactToQueue\",\"Transitions\":{\"NextAction\":\"End flow\",\"Errors\":[{\"NextAction\":\"End flow\",\"ErrorType\":\"QueueAtCapacity\"},{\"NextAction\":\"End flow\",\"ErrorType\":\"NoMatchingError\"}]}},{\"Parameters\":{\"ComparisonValue\":\"$.Attributes.vmx3_target\"},\"Identifier\":\"Check for Agent routing\",\"Type\":\"Compare\",\"Transitions\":{\"NextAction\":\"Route voicemail\",\"Conditions\":[{\"NextAction\":\"Set preferred agent\",\"Condition\":{\"Operator\":\"Equals\",\"Operands\":[\"agent\"]}}],\"Errors\":[{\"NextAction\":\"Route voicemail\",\"ErrorType\":\"NoMatchingCondition\"}]}},{\"Parameters\":{\"RoutingCriteria\":{\"Steps\":[{\"Expression\":{\"AttributeCondition\":{\"ComparisonOperator\":\"Match\",\"MatchCriteria\":{\"AgentsCriteria\":{\"AgentIds\":[\"$.Attributes.vmx3_preferred_agent_id\"]}}}}}]}},\"Identifier\":\"Set preferred agent\",\"Type\":\"UpdateContactRoutingCriteria\",\"Transitions\":{\"NextAction\":\"Route voicemail\",\"Errors\":[{\"NextAction\":\"Route voicemail\",\"ErrorType\":\"NoMatchingError\"}]}}]}"
+      Content: "{\"Version\":\"2019-10-30\",\"StartAction\":\"Turn on logging\",\"Metadata\":{\"entryPointPosition\":{\"x\":-208,\"y\":19.2},\"ActionMetadata\":{\"Turn on logging\":{\"position\":{\"x\":-98.4,\"y\":18.4},\"isFriendlyName\":true},\"End flow\":{\"position\":{\"x\":1433.6,\"y\":107.2},\"isFriendlyName\":true},\"Set the target queue\":{\"position\":{\"x\":424,\"y\":24},\"isFriendlyName\":true,\"parameters\":{\"QueueId\":{\"useDynamic\":true}},\"useDynamic\":true},\"Route voicemail\":{\"position\":{\"x\":1164.8,\"y\":16.8},\"isFriendlyName\":true},\"Check for Agent routing\":{\"position\":{\"x\":648.8,\"y\":22.4},\"isFriendlyName\":true,\"conditions\":[],\"conditionMetadata\":[{\"id\":\"4da4a946-e721-4540-8a3e-0637e17968d8\",\"operator\":{\"name\":\"Equals\",\"value\":\"Equals\",\"shortDisplay\":\"=\"},\"value\":\"agent\"}]},\"Set preferred agent\":{\"position\":{\"x\":887.2,\"y\":-79.2},\"isFriendlyName\":true},\"Set WorkloadType\":{\"position\":{\"x\":164,\"y\":24},\"isFriendlyName\":true}},\"Annotations\":[]},\"Actions\":[{\"Parameters\":{\"FlowLoggingBehavior\":\"Enabled\"},\"Identifier\":\"Turn on logging\",\"Type\":\"UpdateFlowLoggingBehavior\",\"Transitions\":{\"NextAction\":\"Set WorkloadType\"}},{\"Parameters\":{\"Attributes\":{\"connect:WorkloadType\":\"vmx3\"},\"TargetContact\":\"Current\"},\"Identifier\":\"Set WorkloadType\",\"Type\":\"UpdateContactAttributes\",\"Transitions\":{\"NextAction\":\"Set the target queue\",\"Errors\":[{\"NextAction\":\"Set the target queue\",\"ErrorType\":\"NoMatchingError\"}]}},{\"Parameters\":{},\"Identifier\":\"End flow\",\"Type\":\"DisconnectParticipant\",\"Transitions\":{}},{\"Parameters\":{\"QueueId\":\"$.Attributes.vmx3_queue_arn\"},\"Identifier\":\"Set the target queue\",\"Type\":\"UpdateContactTargetQueue\",\"Transitions\":{\"NextAction\":\"Check for Agent routing\",\"Errors\":[{\"NextAction\":\"Check for Agent routing\",\"ErrorType\":\"NoMatchingError\"}]}},{\"Parameters\":{},\"Identifier\":\"Route voicemail\",\"Type\":\"TransferContactToQueue\",\"Transitions\":{\"NextAction\":\"End flow\",\"Errors\":[{\"NextAction\":\"End flow\",\"ErrorType\":\"QueueAtCapacity\"},{\"NextAction\":\"End flow\",\"ErrorType\":\"NoMatchingError\"}]}},{\"Parameters\":{\"ComparisonValue\":\"$.Attributes.vmx3_target\"},\"Identifier\":\"Check for Agent routing\",\"Type\":\"Compare\",\"Transitions\":{\"NextAction\":\"Route voicemail\",\"Conditions\":[{\"NextAction\":\"Set preferred agent\",\"Condition\":{\"Operator\":\"Equals\",\"Operands\":[\"agent\"]}}],\"Errors\":[{\"NextAction\":\"Route voicemail\",\"ErrorType\":\"NoMatchingCondition\"}]}},{\"Parameters\":{\"RoutingCriteria\":{\"Steps\":[{\"Expression\":{\"AttributeCondition\":{\"ComparisonOperator\":\"Match\",\"MatchCriteria\":{\"AgentsCriteria\":{\"AgentIds\":[\"$.Attributes.vmx3_preferred_agent_id\"]}}}}}]}},\"Identifier\":\"Set preferred agent\",\"Type\":\"UpdateContactRoutingCriteria\",\"Transitions\":{\"NextAction\":\"Route voicemail\",\"Errors\":[{\"NextAction\":\"Route voicemail\",\"ErrorType\":\"NoMatchingError\"}]}}]}"
       Description: Sample basic task flow for voicemail.
       InstanceArn:
         Ref: ConnectInstanceARN
@@ -285,10 +374,12 @@ Resources:
   VMXDefaultGuidedTaskFlow:
     Type: AWS::Connect::ContactFlow
     Condition: ConnectGuidedTasksEnabled
-    DependsOn: VMXExampleGuidedTaskAgentFlow
+    DependsOn:
+      - VMXExampleGuidedTaskAgentFlow
+      - VMXWorkloadTypeRegistration
     Properties:
       Content: !Sub
-        - "{\"Version\":\"2019-10-30\",\"StartAction\":\"Set the target queue\",\"Metadata\":{\"entryPointPosition\":{\"x\":20.8,\"y\":20},\"ActionMetadata\":{\"End flow\":{\"position\":{\"x\":921.6,\"y\":282.4},\"isFriendlyName\":true},\"Set the target queue\":{\"position\":{\"x\":144.8,\"y\":-5.6},\"isFriendlyName\":true,\"parameters\":{\"QueueId\":{\"useDynamic\":true}},\"useDynamic\":true},\"Route voicemail\":{\"position\":{\"x\":660.8,\"y\":283.2},\"isFriendlyName\":true},\"Set preferred agent\":{\"position\":{\"x\":656.8,\"y\":4.8},\"isFriendlyName\":true},\"Check for Agent routing\":{\"position\":{\"x\":399.2,\"y\":0.8},\"isFriendlyName\":true,\"conditions\":[],\"conditionMetadata\":[{\"id\":\"3d7c1a6b-c245-4daa-81fa-1c84995b5ae4\",\"operator\":{\"name\":\"Equals\",\"value\":\"Equals\",\"shortDisplay\":\"=\"},\"value\":\"agent\"}]},\"Set Guided Task Flow\":{\"position\":{\"x\":403.2,\"y\":281.6},\"isFriendlyName\":true,\"parameters\":{\"EventHooks\":{\"DefaultAgentUI\":{\"useDynamic\":true}}}},\"Set Flow ID Attribute\":{\"position\":{\"x\":140,\"y\":281.6},\"isFriendlyName\":true}},\"Annotations\":[]},\"Actions\":[{\"Parameters\":{},\"Identifier\":\"End flow\",\"Type\":\"DisconnectParticipant\",\"Transitions\":{}},{\"Parameters\":{\"QueueId\":\"$.Attributes.vmx3_queue_arn\"},\"Identifier\":\"Set the target queue\",\"Type\":\"UpdateContactTargetQueue\",\"Transitions\":{\"NextAction\":\"Check for Agent routing\",\"Errors\":[{\"NextAction\":\"Check for Agent routing\",\"ErrorType\":\"NoMatchingError\"}]}},{\"Parameters\":{},\"Identifier\":\"Route voicemail\",\"Type\":\"TransferContactToQueue\",\"Transitions\":{\"NextAction\":\"End flow\",\"Errors\":[{\"NextAction\":\"End flow\",\"ErrorType\":\"QueueAtCapacity\"},{\"NextAction\":\"End flow\",\"ErrorType\":\"NoMatchingError\"}]}},{\"Parameters\":{\"RoutingCriteria\":{\"Steps\":[{\"Expression\":{\"AttributeCondition\":{\"ComparisonOperator\":\"Match\",\"MatchCriteria\":{\"AgentsCriteria\":{\"AgentIds\":[\"$.Attributes.vmx3_preferred_agent_id\"]}}}}}]}},\"Identifier\":\"Set preferred agent\",\"Type\":\"UpdateContactRoutingCriteria\",\"Transitions\":{\"NextAction\":\"Set Flow ID Attribute\",\"Errors\":[{\"NextAction\":\"Set Flow ID Attribute\",\"ErrorType\":\"NoMatchingError\"}]}},{\"Parameters\":{\"ComparisonValue\":\"$.Attributes.vmx3_target\"},\"Identifier\":\"Check for Agent routing\",\"Type\":\"Compare\",\"Transitions\":{\"NextAction\":\"Set Flow ID Attribute\",\"Conditions\":[{\"NextAction\":\"Set preferred agent\",\"Condition\":{\"Operator\":\"Equals\",\"Operands\":[\"agent\"]}}],\"Errors\":[{\"NextAction\":\"Set Flow ID Attribute\",\"ErrorType\":\"NoMatchingCondition\"}]}},{\"Parameters\":{\"EventHooks\":{\"DefaultAgentUI\":\"$.FlowAttributes.vmx3_guided_task_flow\"}},\"Identifier\":\"Set Guided Task Flow\",\"Type\":\"UpdateContactEventHooks\",\"Transitions\":{\"NextAction\":\"Route voicemail\",\"Errors\":[{\"NextAction\":\"Route voicemail\",\"ErrorType\":\"NoMatchingError\"}]}},{\"Parameters\":{\"FlowAttributes\":{\"vmx3_guided_task_flow\":{\"Value\":\"${GUIDEDTASKGUIDEFLOW}\"}}},\"Identifier\":\"Set Flow ID Attribute\",\"Type\":\"UpdateFlowAttributes\",\"Transitions\":{\"NextAction\":\"Set Guided Task Flow\",\"Errors\":[{\"NextAction\":\"Set Guided Task Flow\",\"ErrorType\":\"NoMatchingError\"}]}}]}"
+        - "{\"Version\":\"2019-10-30\",\"StartAction\":\"Turn on logging\",\"Metadata\":{\"entryPointPosition\":{\"x\":20.8,\"y\":20},\"ActionMetadata\":{\"End flow\":{\"position\":{\"x\":1441.6,\"y\":282.4},\"isFriendlyName\":true},\"Set the target queue\":{\"position\":{\"x\":664.8,\"y\":-5.6},\"isFriendlyName\":true,\"parameters\":{\"QueueId\":{\"useDynamic\":true}},\"useDynamic\":true},\"Route voicemail\":{\"position\":{\"x\":1180.8,\"y\":283.2},\"isFriendlyName\":true},\"Set preferred agent\":{\"position\":{\"x\":1176.8,\"y\":4.8},\"isFriendlyName\":true},\"Check for Agent routing\":{\"position\":{\"x\":919.2,\"y\":0.8},\"isFriendlyName\":true,\"conditions\":[],\"conditionMetadata\":[{\"id\":\"3d7c1a6b-c245-4daa-81fa-1c84995b5ae4\",\"operator\":{\"name\":\"Equals\",\"value\":\"Equals\",\"shortDisplay\":\"=\"},\"value\":\"agent\"}]},\"Set Guided Task Flow\":{\"position\":{\"x\":923.2,\"y\":281.6},\"isFriendlyName\":true,\"parameters\":{\"EventHooks\":{\"DefaultAgentUI\":{\"useDynamic\":true}}}},\"Set Flow ID Attribute\":{\"position\":{\"x\":660,\"y\":281.6},\"isFriendlyName\":true},\"Set WorkloadType\":{\"position\":{\"x\":404.8,\"y\":-5.6},\"isFriendlyName\":true},\"Turn on logging\":{\"position\":{\"x\":144.8,\"y\":-5.6},\"isFriendlyName\":true}},\"Annotations\":[]},\"Actions\":[{\"Parameters\":{\"FlowLoggingBehavior\":\"Enabled\"},\"Identifier\":\"Turn on logging\",\"Type\":\"UpdateFlowLoggingBehavior\",\"Transitions\":{\"NextAction\":\"Set WorkloadType\"}},{\"Parameters\":{\"Attributes\":{\"connect:WorkloadType\":\"vmx3\"},\"TargetContact\":\"Current\"},\"Identifier\":\"Set WorkloadType\",\"Type\":\"UpdateContactAttributes\",\"Transitions\":{\"NextAction\":\"Set the target queue\",\"Errors\":[{\"NextAction\":\"Set the target queue\",\"ErrorType\":\"NoMatchingError\"}]}},{\"Parameters\":{},\"Identifier\":\"End flow\",\"Type\":\"DisconnectParticipant\",\"Transitions\":{}},{\"Parameters\":{\"QueueId\":\"$.Attributes.vmx3_queue_arn\"},\"Identifier\":\"Set the target queue\",\"Type\":\"UpdateContactTargetQueue\",\"Transitions\":{\"NextAction\":\"Check for Agent routing\",\"Errors\":[{\"NextAction\":\"Check for Agent routing\",\"ErrorType\":\"NoMatchingError\"}]}},{\"Parameters\":{},\"Identifier\":\"Route voicemail\",\"Type\":\"TransferContactToQueue\",\"Transitions\":{\"NextAction\":\"End flow\",\"Errors\":[{\"NextAction\":\"End flow\",\"ErrorType\":\"QueueAtCapacity\"},{\"NextAction\":\"End flow\",\"ErrorType\":\"NoMatchingError\"}]}},{\"Parameters\":{\"RoutingCriteria\":{\"Steps\":[{\"Expression\":{\"AttributeCondition\":{\"ComparisonOperator\":\"Match\",\"MatchCriteria\":{\"AgentsCriteria\":{\"AgentIds\":[\"$.Attributes.vmx3_preferred_agent_id\"]}}}}}]}},\"Identifier\":\"Set preferred agent\",\"Type\":\"UpdateContactRoutingCriteria\",\"Transitions\":{\"NextAction\":\"Set Flow ID Attribute\",\"Errors\":[{\"NextAction\":\"Set Flow ID Attribute\",\"ErrorType\":\"NoMatchingError\"}]}},{\"Parameters\":{\"ComparisonValue\":\"$.Attributes.vmx3_target\"},\"Identifier\":\"Check for Agent routing\",\"Type\":\"Compare\",\"Transitions\":{\"NextAction\":\"Set Flow ID Attribute\",\"Conditions\":[{\"NextAction\":\"Set preferred agent\",\"Condition\":{\"Operator\":\"Equals\",\"Operands\":[\"agent\"]}}],\"Errors\":[{\"NextAction\":\"Set Flow ID Attribute\",\"ErrorType\":\"NoMatchingCondition\"}]}},{\"Parameters\":{\"EventHooks\":{\"DefaultAgentUI\":\"$.FlowAttributes.vmx3_guided_task_flow\"}},\"Identifier\":\"Set Guided Task Flow\",\"Type\":\"UpdateContactEventHooks\",\"Transitions\":{\"NextAction\":\"Route voicemail\",\"Errors\":[{\"NextAction\":\"Route voicemail\",\"ErrorType\":\"NoMatchingError\"}]}},{\"Parameters\":{\"FlowAttributes\":{\"vmx3_guided_task_flow\":{\"Value\":\"${GUIDEDTASKGUIDEFLOW}\"}}},\"Identifier\":\"Set Flow ID Attribute\",\"Type\":\"UpdateFlowAttributes\",\"Transitions\":{\"NextAction\":\"Set Guided Task Flow\",\"Errors\":[{\"NextAction\":\"Set Guided Task Flow\",\"ErrorType\":\"NoMatchingError\"}]}}]}"
         - GUIDEDTASKGUIDEFLOW: !Ref VMXExampleGuidedTaskAgentFlow
       Description: Sample basic guided task flow for voicemail.
       InstanceArn:

@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 
-Description: Deploys the Voicemail Express solution for Amazon Connect. Updated for 2025.09.12.
+Description: Deploys the Voicemail Express solution for Amazon Connect. Updated for 2026.12.25.
 
 Metadata:
   AWS::CloudFormation::Interface:
@@ -47,6 +47,7 @@ Metadata:
           - VMToEmailDefaultTo
           - VMAgentAddressKey
           - EmailRecordingLinksExpireInXDays
+          - EnableVMEmailAttachment
       - Label:
           default: 7. Voicemail Express Test Parameters
         Parameters:
@@ -68,6 +69,8 @@ Metadata:
         default: What is your Amazon Connect instance ARN (Amazon Resource Name)?
       EmailRecordingLinksExpireInXDays:
         default: How long should the presigned recording URL be valid for? (# of days)
+      EnableVMEmailAttachment:
+        default: Enable Voicemail Recording as an Attachment with Email?
       EnableGenAISummary:
         default: Do you want to generate an summary of the voicemail using generative AI?
       EnableBucketVersioning:
@@ -157,6 +160,15 @@ Parameters:
       - 6
       - 7
     Description: Set the number of days.
+  EnableVMEmailAttachment:
+    Type: String
+    Default: 'no'
+    AllowedValues:
+      - 'yes'
+      - 'no'
+    Description: When set to yes, the voicemail recording is attached to the email for
+      contacts that also have the vmx3_email_attach_voicemail contact attribute set
+      to true. All other contacts receive the presigned URL only.
   TaskRecordingLinksExpireInXDays:
     Type: String
     Default: 1
@@ -222,7 +234,7 @@ Parameters:
       it, or move it to Glacier?
   EXPTemplateVersion:
     Type: String
-    Default: 2025.09.12
+    Default: 2026.12.25
     Description: Template version. ONLY change if you have built a custom version.
   GuidedTaskRecordingLinksExpireInXMinutes:
     Type: String
@@ -517,6 +529,7 @@ Resources:
         VMXTimestamperRoleArn: !GetAtt VMXCoreStack.Outputs.VMXTimestamperRoleArn
         TaskRecordingLinksExpireInXDays: !Ref TaskRecordingLinksExpireInXDays
         EmailRecordingLinksExpireInXDays: !Ref EmailRecordingLinksExpireInXDays
+        EnableVMEmailAttachment: !Ref EnableVMEmailAttachment
       TemplateURL: !Join
         - ''
         - - https://

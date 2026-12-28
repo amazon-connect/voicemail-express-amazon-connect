@@ -1,9 +1,9 @@
 # Removing/Uninstalling Voicemail Express
-WUninstalling Voicemail Express is a fairly straightforward process.
+Uninstalling Voicemail Express is a fairly straightforward process.
 
-## Prepare the Amazon Connect Instance
+## Prepare the Amazon Connect Customer Basic Instance
 First, you will need to prepare the instance for Voicemail removal. To do this, perform the following tasks:
-1.  Log into your Amazon Connect instance as an administrator.
+1.  Log into your Amazon Connect Customer Basic instance as an administrator.
 1.  Select **Channels**, then choose **Phone numbers**.
 1.  Make sure that none of VMX default flows are set as the **Contact flow/IVR** for any phone numbers in your instance. The default flows all begin with `VMX3`
 

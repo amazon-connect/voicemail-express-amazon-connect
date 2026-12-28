@@ -1,4 +1,25 @@
 # Voicemail Express 3 Changelog
+## 2026.12.25
+-  Fixed an issue that prevented email address overrides
+-  Fixed an issue where an empty vmx3_email_from or vmx3_email_to attribute caused email delivery to fail
+-  Fixed the formatting of the guided view to prevent rendering issues with the player
+-  Fixed the GovCloud SES permissions, which used the commercial partition ARN
+-  Updated the Packager SES permissions to match the current Amazon SES model. The `ses:SendEmail` permission is now granted on both email identities and email templates. The `ses:SendTemplatedEmail` and `ses:SendRawEmail` permissions were removed because Voicemail Express sends all email through the SES v2 `SendEmail` operation with a template.
+-  Set the attachment content transfer encoding explicitly (Base64) for email attachments
+-  Added option for the voicemail recording to be attached to emails as a .wav file (based on work by [sarbijit](https://github.com/kgopelom))
+    -  New stack parameter: Enable Voicemail Recording as an Attachment with Email? (default: no)
+    -  Recordings are attached only when the stack parameter is set to yes AND the contact has vmx3_email_attach_voicemail set to true
+    -  All emails continue to use SES templates, so custom templates and the vmx3_email_template attribute work with attachments
+    -  Recordings larger than 28 MB are sent without the attachment
+-  Added the `vmx3` value to the `connect:WorkloadType` predefined attribute when task or guided task delivery is enabled
+    -  Existing workload types are preserved
+    -  The value is left in place if the stack is deleted, since contacts may be sorted or queried by it
+    -  New Lambda function: VMX3-WorkloadType (a CloudFormation custom resource)
+    -  The example task flow (VMX3_Basic_Task_Flow) and the default guided task flow (VMX3_Guided_Task_Flow) now have a **Set WorkloadType** block that sets `connect:WorkloadType` to `vmx3`
+-  Increased the Packager function memory from 128 MB to 512 MB
+-  Updated the SES template tool function from Python 3.12 to Python 3.13
+-  Updated views with new branding
+-  General document edits and fixes
 ## 2025.09.13
 -  Fixed an issue with the sub_build_data_payload code that prevented agent emails from being correctly set
 -  Fixed an issue with the sub_ses_email code that prevented queue emails from being set correctly
@@ -14,7 +35,7 @@
 -  Added support for bucket versioning
 -  Validated and documented operation with customer-managed KMS keys (based on work by [Kgopelo](https://github.com/kgopelom))
 -  Validated voicemails up to 25 minutes long
--  performance tested up to 2000 voicemails per hour
+-  Performance tested up to 2000 voicemails per hour
 -  Added documentation for supporting long voicemails
 -  Added documentation for supporting self-service voicemails
 -  Truncated voicemail transcripts to meet task reference limits
@@ -26,7 +47,7 @@
 -  Updated Agent View when using guided tasks option
 -  Added tagging to all resources
 -  Added tagging to contacts
--  Fixed the MIME type to imporve broswser playback compatability
+-  Fixed the MIME type to improve browser playback compatibility
 
 ## 2024.09.01
 -  Added guided task option, visualizing a player, and obfuscating short lived URL
@@ -48,7 +69,7 @@
 ## 2024.07.03
 -  Updated KVS to S3 function to reduce error conditions in environments with heavy KVS use or long retention windows.
 -  Updated all Lambda functions to use the native Lambda logging configuration
--  Changed code/template buckets to further seperate from VMX2
+-  Changed code/template buckets to further separate from VMX2
 
 ## 2024.07.02
 -  Improved CR filtering to reduce non-vmx records

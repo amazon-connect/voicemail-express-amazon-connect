@@ -1,7 +1,7 @@
 # Offer voicemail option to customers in queue
 To offer the voicemail option while a customer is in queue, you effectively need to reproduce the functionality of the VMX3_Main_VM_Module flow in your customer queue flow, with one key difference: you need to provide a mechanism to clear the voicemail flag if an agent takes the contact. 
 
-In Amazon Connect, when a customer is in a queue flow, if an eligible agent becomes available, the caller will be reouted to them, regardless of what they are doing in the queue flow. While this is good, we do want customers to connect to agents, if the flag is not cleared, the entire conversation will be streamed and processed as if it were a voicemail. To prevent this, we can use an agent whisper flow to clear them vmx3_flag setting. Additionally, the VMX3_AWS_Test_Flow flow has been updated to provide an example of how to set the queue flow, agent whisper, and other attributes to make the in-queue experience possible
+In Amazon Connect Customer Basic, when a customer is in a queue flow, if an eligible agent becomes available, the caller will be rerouted to them, regardless of what they are doing in the queue flow. While this is good, we do want customers to connect to agents, if the flag is not cleared, the entire conversation will be streamed and processed as if it were a voicemail. To prevent this, we can use an agent whisper flow to clear the vmx3_flag setting. Additionally, the VMX3_AWS_Test_Flow flow has been updated to provide an example of how to set the queue flow, agent whisper, and other attributes to make the in-queue experience possible
 
 In this version of Voicemail Express, three contact flows have been provided to help deliver this experience:
 -  VMX3_In_Queue_Option: sample customer queue flow that loops recordings and provides the voicemail offer experience. Also sets the agent whisper flow.
@@ -10,7 +10,7 @@ In this version of Voicemail Express, three contact flows have been provided to 
 
 ## VMX3_In_Queue_Option
 ![VMX3_In_Queue_Option Flow](/Docs/Img/vmx3_inqueue_option.png)
-This flow provides the option to leave a voicemail instead of remaining in queue. It tracks the customer reposne to the offer, and does not offer the option again if the customer declines so that they are not repeatedly asked the same question. If they do select to leave a voicemail, the VMX3_In_Queue_Agent_Whisper and VMX3_In_Queue_Customer_Whisper flows are set, and the rest of the experience mimics the normal voicemail experience. 
+This flow provides the option to leave a voicemail instead of remaining in queue. It tracks the customer response to the offer, and does not offer the option again if the customer declines so that they are not repeatedly asked the same question. If they do select to leave a voicemail, the VMX3_In_Queue_Agent_Whisper and VMX3_In_Queue_Customer_Whisper flows are set, and the rest of the experience mimics the normal voicemail experience. 
 
 ## VMX3_In_Queue_Agent_Whisper
 ![VMX3_In_Queue_Agent_Whisper Flow](/Docs/Img/vmx3_inqueue_whisper.png)
@@ -18,7 +18,7 @@ This flow checks for the presence of the vmx3_flag and, if it exists, resets the
 
 
 ## VMX3_In_Queue_Customer_Whisper
-![VMX3_In_Queue_Agent_Whisper Flow](/Docs/Img/vmx3_inqueue_customer_whisper.png)
+![VMX3_In_Queue_Customer_Whisper Flow](/Docs/Img/vmx3_inqueue_customer_whisper.png)
 This flow lets the customer know that an agent has become available and is connecting to the call.
 
 ## Implementing in your environment

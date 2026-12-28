@@ -5,15 +5,22 @@ Email delivery is fairly straightforward from an AWS perspective. Once you have 
 Agent email address field is selectable on deployment and can be either: `Email, SecondaryEmail, or Username`. For SAML implementations, you will be using either `SecondaryEmail` or `Username`. Other implementations may use whichever field is appropriate. The agent's email address must be in one of these fields. 
 
 ## Additional Contact Attributes Specific to Email
-There are three additional contact attribute that applies to this delivery model:
+There are four additional contact attributes that apply to this delivery model:
 -  **vmx3_email_from (Optional)**: (email address) email address to send the voicemail FROM. If this is not provided, the default FROM address configured during implementation will be used.
     -  Example: 'email_from':'my_company@example.com'
 -  **vmx3_email_to (Optional)**: (email address) email address to send the voicemail TO. If this is not provided, and it cannot be determined by looking at the agent or queue data, the default TO address configured during implementation will be used.
     -  Example: 'email_to':'my_company@example.com'
 -  **vmx3_email_template (Optional)**: (template name) Amazon SES email template to use when sending this email.  If this is not provided, the default email template configured during implementation will be used.
+-  **vmx3_email_attach_voicemail (Optional)**: (true/false) voicemail recording will be attached to the email as a .wav file, in addition to the presigned URL provided by the email template. This allows agents to continue to access or download the voicemail after the presigned URL expires. Attachments require two steps:
+    1.  Set **Enable Voicemail Recording as an Attachment with Email?** to `yes` when deploying or updating the stack.
+    1.  Set this attribute to `true` (lowercase) on the contact. If the attribute is missing or has any other value, the recording is not attached.
+    -  Recordings larger than 28 MB are sent without the attachment to stay within the Amazon SES message size limit.
+    -  Example: 'vmx3_email_attach_voicemail':'true'
+> [!Important] 
+> This option removes the security features of using presigned URLs. Users will be able to download, forward, save, etc the voicemail files sent to them. 
 
 ## Creating New Email Templates Using the Provided Lambda Functions
-To help customers manage email templates, the voicemail express solution includes an AWS Lambda function that allows for easy creation, modification, and deletion of email templates. You do not have to use this function to build or modify templates, however SES only provides programmatic or CLI methods for managing templates; there is no GUI.
+To help customers manage email templates, the Voicemail Express solution includes an AWS Lambda function that allows for easy creation, modification, and deletion of email templates. You do not have to use this function to build or modify templates, however SES only provides programmatic or CLI methods for managing templates; there is no GUI.
 
 ### Standard Data Included with the Email Request
 The standard configuration passes along a few key data elements by default. These are values that may not be a part of the contact trace record and have been set by the VMXPackager Lambda function. These data elements can be referenced in any custom templates that you use without additional configuration.
@@ -30,7 +37,7 @@ Since all contact attributes are passed along as data with the email request, yo
 
 ### Using the VMXSESTool function
 The VMXSESTool Lambda function is designed to give users an easy way to create and manage templates without having to write new code. To invoke the function, you create test events. The test events will tell the function which method to execute and pass along the required data. Each supported method is detailed below. The test events require different values to work correctly. They are defined below:
--  **mode**: (create|get|update|delete) This defines the operation to perform; **create** a new template, **get** an existing template, **update an existing template**, **delete** am existing template
+-  **mode**: (create|get|update|delete) This defines the operation to perform; **create** a new template, **get** an existing template, **update** an existing template, **delete** an existing template
 -  **template_name**: (string) The name of the template
 -  **template_subject**: (string) The email subject. This can include attribute keys (in double curly braces)
 -  **template_text**: (string) The plain text formatted version of the email. This is used when viewing the email in a plain text email application. This can include attribute keys (in double curly braces).

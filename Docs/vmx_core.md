@@ -1,11 +1,11 @@
 # High-level overview of Voicemail Express
-Voicemail Express provides basic voicemail functionality for Amazon Connect Customers. It has been designed to be easy to deploy and maintain, using as few services as possible, with minimal change to existing Connect deployments. As such, there is a limited feature stack, and few administrative options, however all of the code is open and customizable to fit different customer needs. This page will provide a foundational understanding of how it works.
+Voicemail Express provides basic voicemail functionality for Amazon Connect Customer Basic Customers. It has been designed to be easy to deploy and maintain, using as few services as possible, with minimal change to existing Connect Customer Basic deployments. As such, there is a limited feature stack, and few administrative options, however all of the code is open and customizable to fit different customer needs. This page will provide a foundational understanding of how it works.
 
 ## High-Level Flow
-Voicemails are captured in the Amazon Connect contact flow, processed post-call, and delivered as Amazon Connect Tasks or as external emails (depending on your configuration). Here is a quick overview of the basic steps in the process:
+Voicemails are captured in the Amazon Connect Customer Basic contact flow, processed post-call, and delivered as Amazon Connect Customer Basic Tasks or as external emails (depending on your configuration). Here is a quick overview of the basic steps in the process:
 1.  Customer calls in, is provided the option to leave a voicemail (for whatever reason), and decides to do so.
 1.  Specific contact attributes are set to mark the contact as a voicemail
-1.  Amazon Connect IVR recording is initialized to record the audio from the customer
+1.  Amazon Connect Customer Basic IVR recording is initialized to record the audio from the customer
 1.  Customer completes the message and ends the call
 1.  A contact record (CR) is emitted for the contact via Amazon Kinesis Data Stream
 1.  That CR triggers the VMX3RecordingProcessor AWS Lambda function. This function:
@@ -19,7 +19,7 @@ Voicemails are captured in the Amazon Connect contact flow, processed post-call,
     1.  The transcription job writes the completed transcription to a different S3 bucket
 1.  The creation of the transcription object in S3 triggers the next Lambda function, VMX3Packager. This function:
     1.  Retrieves the transcript file from S3
-    1.  Uses the data in the transcript file identify the contact and find the recording
+    1.  Uses the data in the transcript file to identify the contact and find the recording
     1.  Performs the generative AI summary, if selected.
     1.  Retrieves the metadata from the recording file
     1.  Invokes the VMX3-Presigner function to generate a presigned URL for the recording (for standard Task and Email modes only)
@@ -35,12 +35,12 @@ In order for the voicemail system to work, contacts **must** have certain contac
 -  **vmx3_target (Required)**: (agent,queue) indicates if the voicemail should be directed to a queue and if a preferred agent routing criteria should be set.
 -  **vmx3_from (Required)**: (customer phone in E.164 format) this attribute indicates the phone number of the customer. This should be set using the System attribute of `Customer number` ($.CustomerEndpoint.Address) or set this to a phone number provided by the customer. It should always be in E.164 format.
     -  Example: 'vmx3_from':'+15555551212'
--  **vmx3_queue_arn (Required)**: (ARN) the Amazon Resource Number of the queue that this voicemail should belong to. In most cases, it makes most practical sense to first set the appropriate queue as the working queue, then to set this attribute using the System attribute of `Queue ARN` ($.Queue.ARN). This is critical as the Lambda functions use the queue ARN to determine the target queue, instance ID, etc.
+-  **vmx3_queue_arn (Required)**: (ARN) the Amazon Resource Name of the queue that this voicemail should belong to. In most cases, it makes most practical sense to first set the appropriate queue as the working queue, then to set this attribute using the System attribute of `Queue ARN` ($.Queue.ARN). This is critical as the Lambda functions use the queue ARN to determine the target queue, instance ID, etc.
     -  Example: 'vmx3_queue_arn':'arn:aws:connect:us-east-1:YOURACCOUNTNUMBER:instance/YOURINSTANCEID/queue/YOURQUEUEID'
 -  **vmx3_preferred_agent (Required for agent-directed routing)**: (username) the username of the agent that the voicemail should be directed to.
 -  **vmx3_lang (Required)**: (Language code) the language code that Amazon Transcribe should use when transcribing the call. The list of supported languages and their language codes can be found in the [Amazon Transcribe Developer Guide](https://docs.aws.amazon.com/transcribe/latest/dg/supported-languages.html). **DEFAULT: en-US**
     -  Example: 'vmx3_lang':'en-US'
--  **vmx3_mode (Required)**: (task) which delivery mode should be used for this voicemail. In this version of Voicemail Express, all voicemails are delivered as Amazon Connect Tasks. If nothing is provided, the voicemail will be delivered via the default mode selected during implementation. Options: `email, task, guided_task` **DEFAULT: guided_task**
+-  **vmx3_mode (Required)**: (task) which delivery mode should be used for this voicemail. In this version of Voicemail Express, all voicemails are delivered as Amazon Connect Customer Basic Tasks. If nothing is provided, the voicemail will be delivered via the default mode selected during implementation. Options: `email, task, guided_task` **DEFAULT: guided_task**
     -  Example: 'vmx3_mode':'task'
 -  **vmx3_timestamp (Required)**: set by the VMX3-Voicemail-Timestamper function. Must be provided to segment the recording appropriately.
 
@@ -48,7 +48,7 @@ In order for the voicemail system to work, contacts **must** have certain contac
 The voicemail system was designed to allow customers to interact with it as they would most other voicemail systems, allowing them to simply hang up when they have left their message instead of waiting for a tone or message. As such, it is best to set attributes just before you begin recording the customer voice. You should not, however, set them too early as the customer could change their mind and just hang up before leaving a message, leading to errors in code execution. Technically speaking, the only attribute that should not be set until the customer is getting ready to record is the `vmx3_flag` attribute, since it is the key that triggers the entire voicemail process. The example contact flow provided with the installation, VMXCoreFlow-InstanceName, shows the `vmx3_flag` attribute being set just after recording begins, with the other attributes being set in a prior flow.
 
 ## Recording the customer audio
-Voicemail Express uses the built-in IVR recording feature of Amazon Connect. Since IVR recording can include portions of the customer experience that are not the voicemail, the process uses a timestamp function that marks when the voicemail portion has begun, and the recording is duplicated and trimmed for the voicemail.
+Voicemail Express uses the built-in IVR recording feature of Amazon Connect Customer Basic. Since IVR recording can include portions of the customer experience that are not the voicemail, the process uses a timestamp function that marks when the voicemail portion has begun, and the recording is duplicated and trimmed for the voicemail.
 
 ## Setting the max voicemail time
 By default, the max voicemail length is 1 minute. If you want to increase or decrease this, you will need to follow the process outlined in the [Allow customers to leave longer voicemails](/Docs/vmx_long_messages.md) document. 

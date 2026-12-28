@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 
-Description: Updates the VMX roles with appropriate policies. Updated for 2025.09.12.
+Description: Updates the VMX roles with appropriate policies. Updated for 2026.12.25.
 
 Parameters:
   ConnectInstanceAlias:
@@ -165,16 +165,21 @@ Resources:
           - Effect: Allow
             Action:
               - 'ses:SendEmail'
-              - 'ses:SendTemplatedEmail'
-              - 'ses:SendRawEmail'
             Resource:
-              !Join
+              - !Join
                 - ''
-                - - 'arn:aws:ses:'
+                - - 'arn:aws-us-gov:ses:'
                   - !Ref AWSRegion
                   - ':'
                   - !Ref AWS::AccountId
                   - ':identity/*'
+              - !Join
+                - ''
+                - - 'arn:aws-us-gov:ses:'
+                  - !Ref AWSRegion
+                  - ':'
+                  - !Ref AWS::AccountId
+                  - ':template/*'
           - Effect: Allow
             Action:
               - 'transcribe:DeleteTranscriptionJob'

@@ -1,7 +1,7 @@
 # Media Player Fix
-In some regions, the rendering of the view is incorrectly formatting the media player url. To address this please make the following changes. 
+In some regions, the rendering of the view is incorrectly formatting the media player URL. To address this please make the following changes. 
 
-1.  In the Amazon Connect UI, open the **VMX3_Guided_Task_Agent_Flow_%INSTANCE%** flow.
+1.  In the Amazon Connect Customer Basic UI, open the **VMX3_Guided_Task_Agent_Flow_%INSTANCE%** flow.
 1.  Between the **Generate Presigned URL** and the **Show VMX Guided Task view** blocks, add a **Set contact attributes** block.
 1.  In the new block, set the following attributes as **FLOW ATTRIBUTES**:
     -  key: media_player, value (Set manually): `{"TemplateString":"<div><audio controls controlsList='nodownload' preload='auto' src='$.External.vmx3_presigned_url' style='width: 100%;'></audio><p>&nbsp;</p></div>"}`

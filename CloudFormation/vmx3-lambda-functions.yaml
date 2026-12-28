@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 
-Description: Deploys the Voicemail Express Lambda functions. Updated for 2025.09.13.
+Description: Deploys the Voicemail Express Lambda functions. Updated for 2026.12.25.
 
 Parameters:
   EXPTemplateVersion:
@@ -71,6 +71,8 @@ Parameters:
     Type: String
   EmailRecordingLinksExpireInXDays:
     Type: String
+  EnableVMEmailAttachment:
+    Type: String
 
 
 Mappings:
@@ -137,7 +139,7 @@ Mappings:
       infModel: 'amazon.nova-lite-v1:0'
     us-gov-west-1:
       infRegion: 'us-gov-west-1'
-      infModel: 'us-gov.anthropic.claude-3-5-sonnet-20240620-v1:0'
+      infModel: 'us-gov.anthropic.claude-sonnet-5-5'
 
 Conditions:
   ConnectTasksEnabled: !Equals 
@@ -181,7 +183,7 @@ Resources:
         - ''
         - - 'VMX3-Python-Layer-'
           - !Ref ConnectInstanceAlias
-      LicenseInfo: https://aws.amazon.com/apache-2-0
+      LicenseInfo: MIT-0
 
   VMXPresigner:
     Type: AWS::Lambda::Function
@@ -284,6 +286,8 @@ Resources:
             Ref: EnableGenAISummary
           agent_email_key:
             !If [AWSEmailEnabled, !Ref VMAgentAddressKey, 'Email']
+          email_attach_voicemail:
+            !If [AWSEmailEnabled, !Ref EnableVMEmailAttachment, 'no']
       FunctionName:
         !Join
             - ''
@@ -295,6 +299,7 @@ Resources:
           Ref: LambdaLoggingLevel
         LogFormat: JSON
         SystemLogLevel: INFO
+      MemorySize: 512
       Role: !Ref VMXPackagerRoleArn
       Layers: [!Ref VMXPythonLayer]
       Runtime: python3.13

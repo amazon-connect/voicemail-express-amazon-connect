@@ -1,5 +1,5 @@
 # Upgrade Voicemail Express
-When new versions of Voicemail Express are release, you can easily upgrade to the latest version using the **Update** feature of Amazon CloudFormation. There are a few considerations that you will need to note prior to the upgrade:
+When new versions of Voicemail Express are released, you can easily upgrade to the latest version using the **Update** feature of Amazon CloudFormation. There are a few considerations that you will need to note prior to the upgrade:
 
 1.  The upgrade process will overwrite any customizations that you have made. Best practice is to note the modifications you have made so that they can be migrated to the new version. You can also create your own versions of the contact flows and Lambda functions, if you like. That will allow for deployment without overwriting your existing modifications
 1.  When you load the new template, it will retain the previous settings. You **must** make sure to change the template version field at the bottom to get the new version.
@@ -19,7 +19,7 @@ When new versions of Voicemail Express are release, you can easily upgrade to th
 1.  Change that value to the latest version available. You can find the latest version at the end of the [README](https://github.com/amazon-connect/voicemail-express-amazon-connect) page.
 1.  There may have been additional fields and changes. Please validate/update all other fields as well.
 > [!IMPORTANT]  
-> When updating from a version before 2025.09.12, you MUST provide the bucket that Amazon Connect uses to store recordings. 
+> When updating from a version before 2025.09.12, you MUST provide the bucket that Amazon Connect Customer Basic uses to store recordings. 
 14. Once the parameters are filled out, choose **Next**
 14. Scroll to the bottom and select **Next**
 14. Scroll to the bottom, select the boxes to **acknowledge that IAM resources will be created**

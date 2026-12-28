@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 
-Description: Deploys the Voicemail Express SES email templates and consolidated Lambda for managing templates. Updated for 2025.09.13.
+Description: Deploys the Voicemail Express SES email templates and consolidated Lambda for managing templates. Updated for 2026.12.25.
 
 Parameters:
   AWSRegion:
@@ -76,7 +76,7 @@ Resources:
         LogFormat: JSON
         SystemLogLevel: INFO
       Role: !Ref VMXSESTemplateRoleArn
-      Runtime: python3.12
+      Runtime: python3.13
       Tags: 
         - Key: Solution
           Value: VMX3

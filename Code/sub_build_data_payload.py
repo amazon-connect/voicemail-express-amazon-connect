@@ -1,7 +1,7 @@
-current_version = '2025.09.13'
+current_version = '2026.12.25'
 '''
 **********************************************************************************************************************
- *  Copyright 2025 Amazon.com, Inc. or its affiliates. All Rights Reserved                                            *
+ *  Copyright 2020-2026 Amazon.com, Inc. or its affiliates. All Rights Reserved                                       *
  *                                                                                                                    *
  *  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated      *
  *  documentation files (the "Software"), to deal in the Software without restriction, including without limitation   *
@@ -97,11 +97,15 @@ def build_data_payload(function_payload):
             # Set the email for agent
             if vmx3_mode == 'email':
                 try:
-                    identity_type = os.environ['agent_email_key']
-                    if identity_type == 'Username':
-                        vmx3_email_to = get_agent['User'][identity_type]
+                    # Use the vmx3_email_to override if it was provided, otherwise use the agent's email
+                    if function_payload['vmx_data'].get('vmx3_email_to'):
+                        vmx3_email_to = function_payload['vmx_data']['vmx3_email_to']
                     else:
-                        vmx3_email_to = get_agent['User']['IdentityInfo'][identity_type]
+                        identity_type = os.environ['agent_email_key']
+                        if identity_type == 'Username':
+                            vmx3_email_to = get_agent['User'][identity_type]
+                        else:
+                            vmx3_email_to = get_agent['User']['IdentityInfo'][identity_type]
                 except: 
                     vmx3_email_to = os.environ['default_email_target']
                 
@@ -127,7 +131,11 @@ def build_data_payload(function_payload):
         
         if vmx3_mode == 'email' and function_payload['vmx_data']['vmx3_target'] == 'queue':
             try:
-                vmx3_email_to = get_queue_details['Queue']['Tags']['vmx3_queue_email']
+                # Use the vmx3_email_to override if it was provided, otherwise use the queue's email tag
+                if function_payload['vmx_data'].get('vmx3_email_to'):
+                    vmx3_email_to = function_payload['vmx_data']['vmx3_email_to']
+                else:
+                    vmx3_email_to = get_queue_details['Queue']['Tags']['vmx3_queue_email']
             except: 
                 vmx3_email_to = os.environ['default_email_target']
             
