@@ -1,7 +1,10 @@
 # Voicemail Express V3
 
 > [!IMPORTANT]
-> As of the 2026.12.25 release of this solution, Amazon Connect Customer includes a ![built-in voicemail capability](https://docs.aws.amazon.com/connect/latest/adminguide/connect-voicemail.html). All organizations on Connect with a need for voicemail should migrate to that capability. From this release onwards, no new capabilities will be added to Voicemail Express. 
+> As of the 2026.12.25 release of this solution, Amazon Connect Customer includes a ![built-in voicemail capability](https://docs.aws.amazon.com/connect/latest/adminguide/connect-voicemail.html). All organizations on Connect with a need for voicemail should migrate to that capability instead of using Voicemail Express. 
+
+> [!IMPORTANT]
+>From this release (2026.12.25) onwards, no new capabilities will be added to Voicemail Express. 
 
 Voicemail Express is designed to provide basic voicemail functionality to Amazon Connect Customer Basic. It has been designed to work seamlessly behind the scenes, providing voicemail options for all agents and queues by default. It is an evolution of the Voicemail Express solution that was created specifically for Service Cloud Voice customers by the AWS team that worked with Salesforce to develop Service Cloud Voice. That solution has been cloned and included with Service Cloud Voice, and is now used at scale by customers on that offering. This version removes the Salesforce-centric options, providing the same easy-to-deploy-and-use voicemail option for standard Amazon Connect Customer Basic customers. Typically speaking, Voicemail Express can be deployed and validated in less than 15 minutes. 
 
