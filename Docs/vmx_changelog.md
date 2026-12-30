@@ -1,10 +1,14 @@
 # Voicemail Express 3 Changelog
 ## 2026.12.30
+-  Fixed an issue where the Packager could not send email because its role was missing the `ses:SendTemplatedEmail` permission. The permission is now granted on email identities and email templates, alongside `ses:SendEmail`, because the SES v2 `SendEmail` operation with a template requires both.
+-  Added a Guided Task prerequisite: users who receive voicemails as Guided Tasks need **Agent Applications > Custom views** access in their security profile
+-  Updated the Bedrock prerequisite to list Claude Sonnet 5.5 as the GovCloud model
+## 2026.12.25
 -  Fixed an issue that prevented email address overrides
 -  Fixed an issue where an empty vmx3_email_from or vmx3_email_to attribute caused email delivery to fail
 -  Fixed the formatting of the guided view to prevent rendering issues with the player
 -  Fixed the GovCloud SES permissions, which used the commercial partition ARN
--  Updated the Packager SES permissions to match the current Amazon SES model. The `ses:SendEmail` and `ses:SendTemplatedEmail` permissions are now granted on both email identities and email templates, because the SES v2 `SendEmail` operation with a template requires both. The unused `ses:SendRawEmail` permission was removed.
+-  Updated the Packager SES permissions to match the current Amazon SES model. The `ses:SendEmail` permission is now granted on both email identities and email templates. The `ses:SendTemplatedEmail` and `ses:SendRawEmail` permissions were removed because Voicemail Express sends all email through the SES v2 `SendEmail` operation with a template.
 -  Set the attachment content transfer encoding explicitly (Base64) for email attachments
 -  Added option for the voicemail recording to be attached to emails as a .wav file (based on work by [sarbijit](https://github.com/kgopelom))
     -  New stack parameter: Enable Voicemail Recording as an Attachment with Email? (default: no)
@@ -16,9 +20,10 @@
     -  The value is left in place if the stack is deleted, since contacts may be sorted or queried by it
     -  New Lambda function: VMX3-WorkloadType (a CloudFormation custom resource)
     -  The example task flow (VMX3_Basic_Task_Flow) and the default guided task flow (VMX3_Guided_Task_Flow) now have a **Set WorkloadType** block that sets `connect:WorkloadType` to `vmx3`
--  Added a Guided Task prerequisite: users who receive voicemails as Guided Tasks need **Agent Applications > Custom views** access in their security profile
 -  Increased the Packager function memory from 128 MB to 512 MB
 -  Updated the SES template tool function from Python 3.12 to Python 3.13
+-  Updated the GovCloud generative AI summary model from Claude 3.5 Sonnet to Claude Sonnet 5.5 (`us-gov.anthropic.claude-sonnet-5-5`)
+    -  Claude models no longer receive the `temperature` and `topP` settings, because Claude Sonnet 5.5 rejects non-default sampling parameters. Amazon Nova Lite settings are unchanged.
 -  Updated views with new branding
 -  General document edits and fixes
 ## 2025.09.13
