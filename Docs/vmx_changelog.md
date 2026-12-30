@@ -1,6 +1,6 @@
 # Voicemail Express 3 Changelog
 ## 2026.12.30
--  Fixed an issue where the Packager could not send email because its role was missing the `ses:SendTemplatedEmail` permission. The permission is now granted on email identities and email templates, alongside `ses:SendEmail`, because the SES v2 `SendEmail` operation with a template requires both.
+-  Fixed an issue where the Packager could not send email because its role was missing the `ses:SendTemplatedEmail` permission. The permission is now granted on email identities and email templates, alongside `ses:SendEmail`, because the SES v2 `SendEmail` operation with a template requires both. (identified and confirmed by [xsteinma](https://www.linkedin.com/in/michael-steinmetz-9950321/))
 -  Added a Guided Task prerequisite: users who receive voicemails as Guided Tasks need **Agent Applications > Custom views** access in their security profile
 -  Updated the Bedrock prerequisite to list Claude Sonnet 5.5 as the GovCloud model
 ## 2026.12.25
