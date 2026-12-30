@@ -5,7 +5,7 @@ Before deploying the Voicemail Express, you will need to complete a few prerequi
 -  [Amazon Nova Lite & Claude Sonnet 5.5 (For GovCloud) enabled in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access-modify.html) (Only required if you want to enable generative AI summaries of voicemail.)
 
 > [!Note]
-> Model access for all models will be allowed by default on AWS accounts beginning in October 2025
+> As of October 2025, access to all models is allowed by default.
 
 ## Delivery mode specific prerequisites
 ### Setup steps for Amazon Connect Customer Basic Task or Guided Task delivery
@@ -24,7 +24,7 @@ Guided Tasks display the voicemail in a custom view. Users who will have voicema
 
 ### Setup steps for Email delivery
 For email delivery, Voicemail Express uses SES. If you have not already configured SES for use in your account, you will need to perform some minimal configuration to validate email addresses. 
-
+s
 -  There are two types of email addresses in this solution: `from` and `to`. 
    -  The from address will indicate where the email is from, for example contact_center@yourcompany.com. You can dynamically assign the from address, or simply use a default. This decision can be made on a call-by-call basis. 
    -  The `to` address will be where the email is being delivered to. For agent voicemails, it should be the email address of the agent, for example: joe.smith@yourcompany.com. For queue voicemails, it would be a group address or distribution list, for example: customer_support@yourcompany.com. 
