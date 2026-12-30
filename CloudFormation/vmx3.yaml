@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 
-Description: Deploys the Voicemail Express solution for Amazon Connect. Updated for 2026.12.25.
+Description: Deploys the Voicemail Express solution for Amazon Connect. Updated for 2026.12.30.
 
 Metadata:
   AWS::CloudFormation::Interface:
@@ -247,7 +247,7 @@ Parameters:
       it, or move it to Glacier?
   EXPTemplateVersion:
     Type: String
-    Default: 2026.12.25
+    Default: 2026.12.30
     Description: Template version. ONLY change if you have built a custom version.
   GuidedTaskRecordingLinksExpireInXMinutes:
     Type: String

@@ -2,7 +2,7 @@
 Before deploying the Voicemail Express, you will need to complete a few prerequisites. These will ensure that your Amazon Connect Customer Basic instance is ready for Voicemail Express. These **must be completed** prior to the deployment and use of Voicemail Express.
 
 -  [Contact records streaming via Amazon Kinesis Data Stream](https://docs.aws.amazon.com/connect/latest/adminguide/data-streaming.html) (Amazon Kinesis Data Firehose is not supported)
--  [Amazon Nova Lite & Claude Sonnet 3.5 (For GovCloud) enabled in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access-modify.html) (Only required if you want to enable generative AI summaries of voicemail.)
+-  [Amazon Nova Lite & Claude Sonnet 5.5 (For GovCloud) enabled in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access-modify.html) (Only required if you want to enable generative AI summaries of voicemail.)
 
 > [!Note]
 > Model access for all models will be allowed by default on AWS accounts beginning in October 2025
@@ -12,6 +12,15 @@ Before deploying the Voicemail Express, you will need to complete a few prerequi
 For Amazon Connect Customer Basic Task or Guided Task delivery, you simply need to have the following configured for your Amazon Connect Customer Basic instance:
 -  Routing profiles have [Tasks enabled in the Channel Settings](https://docs.aws.amazon.com/connect/latest/adminguide/routing-profiles.html), and for the appropriate queues
 -  Agents are [assigned to those routing profiles](https://docs.aws.amazon.com/connect/latest/adminguide/configure-agents.html).
+
+#### Additional setup for Guided Task delivery
+Guided Tasks display the voicemail in a custom view. Users who will have voicemails delivered as Guided Tasks need a security profile with access to custom views, or they will not be able to open the voicemail.
+1.  Login to the Amazon Connect Customer Basic administrative interface.
+1.  Select **Users** and choose **Security profiles**.
+1.  Find the security profile assigned to the users who will receive Guided Task voicemails, and select the name to edit it.
+1.  In the **Agent Applications** section, select **Access** for **Custom views**.
+1.  **Save** the security profile.
+1.  Repeat for each security profile used by users who will receive Guided Task voicemails.
 
 ### Setup steps for Email delivery
 For email delivery, Voicemail Express uses SES. If you have not already configured SES for use in your account, you will need to perform some minimal configuration to validate email addresses. 
