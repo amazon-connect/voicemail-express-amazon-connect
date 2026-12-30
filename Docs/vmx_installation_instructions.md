@@ -75,6 +75,8 @@ If you have deployed Voicemail Express with the Amazon Connect Customer Basic Ta
 1.  Log the appropriate agent in and put them into the available state. The Task should arrive shortly.
 
 ## Test Voicemail Delivery as an Email using Amazon Simple Email Service (SES)
+> [!Important] 
+> If you want to test the attachment capability, you will need to add a contact attribute to the contact flow. The easiest way to do this is to update the attribute in the **Set email delivery mode** block, adding they key `vmx3_email_attach_voicemail` with a value of `true`. Remember to save and publish the flow before testing.
 If you have deployed Voicemail Express with the email delivery option, you can validate functionality by performing the following test. For a more in-depth test process, see [Email delivery tests](vmx_testing.md#email-delivery-tests).
 1.  **Dial** the phone number you configured for the Voicemail Test Line.
 1.  At the first menu, **press 3** to select email delivery.
