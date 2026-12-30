@@ -1,4 +1,4 @@
-current_version = '2026.12.25'
+current_version = '2026.12.30'
 '''
 **********************************************************************************************************************
  *  Copyright 2020-2026 Amazon.com, Inc. or its affiliates. All Rights Reserved                                       *

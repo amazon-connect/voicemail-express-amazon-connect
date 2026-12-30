@@ -1,10 +1,10 @@
 # Voicemail Express V3
 
 > [!IMPORTANT]
-> As of the 2026.12.25 release of this solution, Amazon Connect Customer includes a ![built-in voicemail capability](https://docs.aws.amazon.com/connect/latest/adminguide/connect-voicemail.html). All organizations on Connect with a need for voicemail should migrate to that capability instead of using Voicemail Express. 
+> As of the 2026.12 release of this solution, Amazon Connect Customer includes a ![built-in voicemail capability](https://docs.aws.amazon.com/connect/latest/adminguide/connect-voicemail.html). All organizations on Connect with a need for voicemail should migrate to that capability instead of using Voicemail Express. 
 
 > [!IMPORTANT]
->From this release (2026.12.25) onwards, no new capabilities will be added to Voicemail Express. 
+>From this release (2026.12) onwards, no new capabilities will be added to Voicemail Express. 
 
 Voicemail Express is designed to provide basic voicemail functionality to Amazon Connect Customer Basic. It has been designed to work seamlessly behind the scenes, providing voicemail options for all agents and queues by default. It is an evolution of the Voicemail Express solution that was created specifically for Service Cloud Voice customers by the AWS team that worked with Salesforce to develop Service Cloud Voice. That solution has been cloned and included with Service Cloud Voice, and is now used at scale by customers on that offering. This version removes the Salesforce-centric options, providing the same easy-to-deploy-and-use voicemail option for standard Amazon Connect Customer Basic customers. Typically speaking, Voicemail Express can be deployed and validated in less than 15 minutes. 
 
@@ -22,7 +22,7 @@ Enables the option to attach the voicemail recording to emails as a .wav file, i
    -  Fixed an issue that prevented email address overrides
    -  Fixed the formatting of the guided view to prevent rendering issues with the player
    -  Fixed the GovCloud email permissions to use the GovCloud partition
-   -  Updated the email permissions for the current Amazon SES model: `ses:SendEmail` is now granted on identities and templates, and the unused `SendTemplatedEmail` and `SendRawEmail` permissions were removed
+   -  Updated the email permissions for the current Amazon SES model: `ses:SendEmail` and `ses:SendTemplatedEmail` are now granted on identities and templates, and the unused `SendRawEmail` permission was removed
    -  Increased the Packager function memory to 512 MB to support email attachments
    -  Added the `vmx3` workload type (`connect:WorkloadType`) to your Amazon Connect Customer Basic instance when task or guided task delivery is enabled. The value is not removed if Voicemail Express is uninstalled.
    -  Updated the SES template tool function to Python 3.13
@@ -80,7 +80,7 @@ The following items are currently planned for future releases. Changes to roadma
 -  Include recordings as attachments to Tasks once available, removing the need for presigned URLs on task-based voicemails
 
 ## Current Published Version
-### 2026.12.25
+### 2026.12.30
 This is the published version of the code and templates that has been deployed to our S3 buckets and will be used during a normal deployment.
 
 ## Acknowledgements
